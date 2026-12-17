@@ -295,7 +295,7 @@ with tab_historico:
                 st_tag = parsed.get("status", "Salva")
                 with st.expander(f"#{pid} | [{st_tag}] {p_cli} — {p_proj} (R$ {p_val:,.2f}) • {p_date}"):
                     st.write(f"**Escopo:** {parsed.get('briefing', '')}")
-                    b_edit, b_pdf, b_del = st.columns([1.2, 1.2, 0.8])
+                    b_edit, b_pdf, b_del = st.columns([1.2, 1.2, 1.0])
                     if b_edit.button(f"✏️ Carregar no Editor (#{pid})", key=f"edit_{pid}", use_container_width=True):
                         st.session_state.draft_base = parsed
                         st.session_state.editor_rev += 1
@@ -303,7 +303,8 @@ with tab_historico:
                     pdf_hist = build_proposal_pdf(parsed)
                     nome_hist = f"Proposta_{pid}_{p_cli.strip().replace(' ', '_')}.pdf"
                     b_pdf.download_button(label=f"📥 Reemitir PDF (#{pid})", data=pdf_hist, file_name=nome_hist, mime="application/pdf", key=f"dl_hist_{pid}", use_container_width=True)
-                    if b_del.button(f"🗑️ Excluir", key=f"del_{pid}", use_container_width=True):
-                        delete_proposal(pid, user["id"])
-                        st.rerun()
-                    
+                    with b_del:
+                        confirm_del = st.checkbox("Confirmar", key=f"chk_del_{pid}")
+                        if st.button("🗑️ Excluir", key=f"del_{pid}", disabled=not confirm_del, use_container_width=True):
+                            delete_proposal(pid, user["id"])
+                            st.rerun()
