@@ -104,3 +104,8 @@ def load_user_proposals(user_id: int) -> list:
         (user_id,)
     )
     return cursor.fetchall()
+
+def delete_proposal(proposal_id: int, user_id: int):
+    conn = get_connection()
+    conn.execute("DELETE FROM proposals WHERE id = ? AND user_id = ?", (proposal_id, user_id))
+    conn.commit()

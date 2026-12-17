@@ -5,6 +5,8 @@ from services.database import init_db, save_proposal, load_user_proposals
 from services.auth_service import authenticate_user, register_user
 from services.pdf_generator import build_proposal_pdf
 from services.demo_data import DEMO_DATA
+from services.database import init_db, save_proposal, load_user_proposals, delete_proposal
+
 
 st.set_page_config(page_title="Proposal Studio | Missaglia's", page_icon="📑", layout="wide")
 inject_custom_css()
@@ -293,11 +295,15 @@ with tab_historico:
                 st_tag = parsed.get("status", "Salva")
                 with st.expander(f"#{pid} | [{st_tag}] {p_cli} — {p_proj} (R$ {p_val:,.2f}) • {p_date}"):
                     st.write(f"**Escopo:** {parsed.get('briefing', '')}")
-                    b_edit, b_pdf = st.columns(2)
-                    if b_edit.button(f"✏️ Carregar no Editor (Negociar / Revisar #{pid})", key=f"edit_{pid}", use_container_width=True):
+                    b_edit, b_pdf, b_del = st.columns([1.2, 1.2, 0.8])
+                    if b_edit.button(f"✏️ Carregar no Editor (#{pid})", key=f"edit_{pid}", use_container_width=True):
                         st.session_state.draft_base = parsed
                         st.session_state.editor_rev += 1
                         st.rerun()
                     pdf_hist = build_proposal_pdf(parsed)
                     nome_hist = f"Proposta_{pid}_{p_cli.strip().replace(' ', '_')}.pdf"
                     b_pdf.download_button(label=f"📥 Reemitir PDF (#{pid})", data=pdf_hist, file_name=nome_hist, mime="application/pdf", key=f"dl_hist_{pid}", use_container_width=True)
+                    if b_del.button(f"🗑️ Excluir", key=f"del_{pid}", use_container_width=True):
+                        delete_proposal(pid, user["id"])
+                        st.rerun()
+                    
