@@ -5,7 +5,12 @@ from services.database import init_db, save_proposal, load_user_proposals
 from services.auth_service import authenticate_user, register_user
 from services.pdf_generator import build_proposal_pdf
 from services.demo_data import DEMO_DATA
-from services.database import init_db, save_proposal, load_user_proposals, delete_proposal
+from services.database import init_db, save_proposal, load_user_proposals, get_connection
+
+def delete_proposal(proposal_id: int, user_id: int):
+    conn = get_connection()
+    conn.execute("DELETE FROM proposals WHERE id = ? AND user_id = ?", (proposal_id, user_id))
+    conn.commit()
 
 
 st.set_page_config(page_title="Proposal Studio | Missaglia's", page_icon="📑", layout="wide")
